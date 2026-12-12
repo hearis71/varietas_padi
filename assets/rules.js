@@ -68,7 +68,7 @@ const factByCode = (code) => FACTS.find((f) => f.code === code);
 /**
  * Forward Chaining sederhana: cocokkan fakta ke premis aturan.
  * Konflik diselesaikan dengan urutan R1 → R2 → R3 dan penalaran berhenti
- * pada aturan aktif pertama (sesuai Tabel 4.4 makalah).
+ * pada aturan aktif pertama (sesuai Tabel 4.6 makalah).
  */
 function infer(selectedFacts) {
   const facts = [...new Set(selectedFacts)].filter((c) => factByCode(c));
