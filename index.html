@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Pakar Pemilihan Varietas Padi — Forward Chaining</title>
+  <meta name="description" content="Sistem pakar berbasis aturan (Forward Chaining) untuk rekomendasi awal varietas bibit padi berdasarkan agroekosistem, ketinggian lahan, dan potensi genangan." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['ui-sans-serif', 'system-ui', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'] },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root { color-scheme: light; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    .view[hidden] { display: none !important; }
+    .fade-in { animation: fade .25s ease-out both; }
+    @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .tree { font-variant-ligatures: none; }
+    @media print {
+      nav, footer, .no-print { display: none !important; }
+      body { background: #fff !important; }
+      .view[hidden] { display: none !important; }
+      #view-hasil { display: block !important; }
+      .shadow, .shadow-sm, .shadow-lg { box-shadow: none !important; }
+      .print-block { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen text-gray-800 antialiased">
+
+<nav class="bg-white shadow sticky top-0 z-20 no-print">
+  <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap gap-3 justify-between items-center">
+    <a href="#/beranda" class="group">
+      <p class="text-lg font-bold text-gray-800 leading-tight group-hover:text-green-700">🌾 SPK Varietas Padi</p>
+      <p class="text-xs text-gray-500">Forward Chaining — rekomendasi awal varietas bibit</p>
+    </a>
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm font-medium text-gray-600">
+      <a href="#/beranda" data-nav="beranda" class="hover:text-green-700">Beranda</a>
+      <a href="#/diagnosis" data-nav="diagnosis" class="hover:text-green-700">Diagnosis</a>
+      <a href="#/basis" data-nav="basis" class="hover:text-green-700">Basis Pengetahuan</a>
+      <a href="#/riwayat" data-nav="riwayat" class="hover:text-green-700">Riwayat</a>
+    </div>
+  </div>
+</nav>
+
+<main id="app" class="max-w-5xl mx-auto px-4 py-8">
+
+  <!-- ================= BERANDA ================= -->
+  <section id="view-beranda" class="view" data-view="beranda">
+    <div class="bg-green-100 border border-green-200 rounded-xl p-6 sm:p-8 mb-6">
+      <p class="text-xs font-semibold uppercase tracking-wide text-green-800 mb-2">Sistem pakar berbasis aturan</p>
+      <h1 class="text-2xl sm:text-3xl font-bold text-green-900 mb-3">Pemilihan Varietas Bibit Tanaman Padi dengan Metode Forward Chaining</h1>
+      <p class="text-sm sm:text-base text-green-900/80 mb-6 max-w-3xl">
+        Sistem ini mencocokkan kondisi lahan Anda — agroekosistem, ketinggian tempat, dan potensi genangan —
+        dengan basis aturan IF–THEN, lalu menampilkan kelompok varietas yang sesuai beserta aturan yang aktif.
+      </p>
+      <div class="flex flex-wrap gap-3">
+        <a href="#/diagnosis" class="bg-green-600 hover:bg-green-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg">🌱 Mulai Diagnosis</a>
+        <a href="#/basis" class="bg-white hover:bg-green-50 text-green-800 border border-green-300 text-sm font-medium px-5 py-2.5 rounded-lg">Lihat Basis Aturan</a>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+      <div class="bg-white rounded-xl shadow p-5">
+        <p class="text-3xl font-bold text-green-700">6</p>
+        <p class="text-sm text-gray-500 mt-1">fakta kondisi lahan (F1–F6)</p>
+      </div>
+      <div class="bg-white rounded-xl shadow p-5">
+        <p class="text-3xl font-bold text-green-700">3</p>
+        <p class="text-sm text-gray-500 mt-1">aturan produksi utama (R1–R3)</p>
+      </div>
+      <div class="bg-white rounded-xl shadow p-5">
+        <p class="text-3xl font-bold text-green-700">22</p>
+        <p class="text-sm text-gray-500 mt-1">varietas yang disebut pada basis aturan</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-6 mb-6">
+      <h2 class="text-xl font-bold text-gray-800 mb-1">Cara kerja penalaran</h2>
+      <p class="text-sm text-gray-500 mb-5">Alur ini mengikuti urutan penalaran maju (data-driven) pada makalah, Bab II dan Bab III.</p>
+      <ol class="space-y-3 text-sm text-gray-700">
+        <li class="flex gap-3"><span class="shrink-0 h-6 w-6 rounded-full bg-green-100 text-green-800 text-xs font-bold flex items-center justify-center">1</span><span>Pengguna memasukkan kondisi lahan melalui tiga pertanyaan singkat.</span></li>
+        <li class="flex gap-3"><span class="shrink-0 h-6 w-6 rounded-full bg-green-100 text-green-800 text-xs font-bold flex items-center justify-center">2</span><span>Sistem mengonversi jawaban menjadi sekumpulan fakta awal (F1–F6).</span></li>
+        <li class="flex gap-3"><span class="shrink-0 h-6 w-6 rounded-full bg-green-100 text-green-800 text-xs font-bold flex items-center justify-center">3</span><span>Mesin inferensi mencocokkan fakta dengan premis setiap aturan.</span></li>
+        <li class="flex gap-3"><span class="shrink-0 h-6 w-6 rounded-full bg-green-100 text-green-800 text-xs font-bold flex items-center justify-center">4</span><span>Aturan yang seluruh premisnya terpenuhi dieksekusi dan menghasilkan rekomendasi.</span></li>
+        <li class="flex gap-3"><span class="shrink-0 h-6 w-6 rounded-full bg-green-100 text-green-800 text-xs font-bold flex items-center justify-center">5</span><span>Sistem menampilkan rekomendasi beserta alasan aturan yang aktif.</span></li>
+      </ol>
+    </div>
+
+    <div class="bg-amber-50 border border-amber-200 text-amber-900 text-sm rounded-lg px-4 py-3 mb-6">
+      Hasil sistem merupakan <strong>rekomendasi awal</strong> berdasarkan 6 fakta dan 3 aturan, bukan keputusan final.
+      Metode Forward Chaining murni tidak menghitung tingkat keyakinan, sehingga keputusan akhir tetap perlu
+      dikonsultasikan dengan penyuluh pertanian.
+    </div>
+
+    <div class="bg-white rounded-xl shadow p-6">
+      <h2 class="text-lg font-bold text-gray-800 mb-3">Cakupan basis aturan</h2>
+      <div id="home-rules" class="space-y-2"></div>
+    </div>
+  </section>
+
+  <!-- ================= DIAGNOSIS ================= -->
+  <section id="view-diagnosis" class="view" data-view="diagnosis" hidden>
+    <div class="bg-white rounded-xl shadow p-6 mb-6">
+      <h1 class="text-xl font-bold text-gray-800 mb-1">Diagnosis kondisi lahan</h1>
+      <p class="text-sm text-gray-500 mb-5">Jawab pertanyaan berikut sesuai kondisi lahan yang akan ditanami padi.</p>
+      <div id="wizard"></div>
+    </div>
+    <div class="bg-blue-50 border border-blue-200 text-blue-800 text-sm rounded-lg px-4 py-3 mb-6">
+      Pilihan ketinggian mengikuti cabang aturan: lahan tadah hujan memakai batas &lt; 700 mdpl dan 700–2.000 mdpl,
+      lahan irigasi memakai batas ≤ 400 mdpl.
+    </div>
+  </section>
+
+  <!-- ================= HASIL ================= -->
+  <section id="view-hasil" class="view" data-view="hasil" hidden>
+    <div id="result"></div>
+  </section>
+
+  <!-- ================= BASIS PENGETAHUAN ================= -->
+  <section id="view-basis" class="view" data-view="basis" hidden>
+    <div class="bg-white rounded-xl shadow p-6 mb-6">
+      <h1 class="text-xl font-bold text-gray-800 mb-1">Basis pengetahuan</h1>
+      <p class="text-sm text-gray-500 mb-5">Enam fakta kondisi lahan dan tiga aturan produksi yang menjadi dasar penalaran.</p>
+
+      <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Tabel 4.1 — Representasi fakta</h2>
+      <div class="overflow-x-auto mb-8">
+        <table class="w-full text-sm border border-gray-200 rounded-lg overflow-hidden">
+          <thead class="bg-gray-50 text-gray-600">
+            <tr><th class="text-left px-3 py-2 font-semibold">Kode</th><th class="text-left px-3 py-2 font-semibold">Fakta / Kondisi</th><th class="text-left px-3 py-2 font-semibold">Pilihan Kondisi</th></tr>
+          </thead>
+          <tbody id="fact-rows" class="divide-y divide-gray-100"></tbody>
+        </table>
+      </div>
+
+      <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Tabel 4.2 — Basis aturan (IF–THEN)</h2>
+      <div class="overflow-x-auto mb-8">
+        <table class="w-full text-sm border border-gray-200 rounded-lg overflow-hidden">
+          <thead class="bg-gray-50 text-gray-600">
+            <tr><th class="text-left px-3 py-2 font-semibold">Kode</th><th class="text-left px-3 py-2 font-semibold">Premis (IF)</th><th class="text-left px-3 py-2 font-semibold">Kesimpulan (THEN)</th></tr>
+          </thead>
+          <tbody id="rule-rows" class="divide-y divide-gray-100"></tbody>
+        </table>
+      </div>
+
+      <h2 class="text-sm font-semibold text-gray-700 uppercase tracking-wide mb-3">Pohon keputusan</h2>
+      <pre class="tree bg-gray-50 border border-gray-200 rounded-lg p-4 text-xs sm:text-sm text-gray-700 overflow-x-auto mb-4">AGROEKOSISTEM
+├── Sawah tadah hujan (F1)
+│   ├── &lt; 700 mdpl (F3) .......... R1
+│   └── 700–2.000 mdpl (F4) ...... R2
+└── Sawah irigasi (F2)
+    └── ≤ 400 mdpl (F5)
+        ├── rawan genangan/banjir (F6) ... R3
+        └── tidak rawan ................. tidak ada aturan</pre>
+
+      <p class="text-sm text-gray-500">
+        Konflik antaraturan diselesaikan dengan urutan R1 → R2 → R3 dan penalaran berhenti pada aturan aktif pertama.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= RIWAYAT ================= -->
+  <section id="view-riwayat" class="view" data-view="riwayat" hidden>
+    <div class="flex flex-wrap gap-3 justify-between items-center mb-4">
+      <div>
+        <h1 class="text-xl font-bold text-gray-800">Riwayat diagnosis</h1>
+        <p class="text-sm text-gray-500">Tersimpan di peramban ini saja (localStorage), tidak dikirim ke server.</p>
+      </div>
+      <button id="clear-history" class="text-sm font-medium text-red-600 hover:text-red-700 border border-red-200 hover:border-red-300 rounded-lg px-4 py-2 bg-white">Hapus semua</button>
+    </div>
+    <div id="history-list" class="space-y-3"></div>
+  </section>
+
+</main>
+
+<footer class="max-w-5xl mx-auto px-4 pb-8 no-print">
+  <p class="text-center text-xs text-gray-400">
+    Sistem Pakar Pemilihan Varietas Bibit Padi — Forward Chaining (F1–F6, R1–R3).
+    Rekomendasi bersifat awal dan perlu validasi penyuluh pertanian.
+  </p>
+</footer>
+
+<script src="assets/rules.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
