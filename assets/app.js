@@ -374,7 +374,7 @@
           '</div>' +
           '<p class="text-sm text-gray-700">' +
           (item.active
-            ? '<span class="font-semibold text-green-700">' + esc(item.active.code) + '</span> — ' + esc(item.active.title)
+            ? '<span class="font-semibold text-green-700">' + esc(item.active.code) + '</span>: ' + esc(item.active.title)
             : '<span class="font-semibold text-amber-700">Tidak ada aturan aktif</span>') +
           '</p></div>' +
           '<div class="flex gap-2 shrink-0">' +
@@ -410,11 +410,11 @@
   /* ---------------- Routing ---------------- */
 
   const TITLES = {
-    beranda: 'Sistem Pakar Pemilihan Varietas Padi — Forward Chaining',
-    diagnosis: 'Diagnosis — SPK Varietas Padi',
-    hasil: 'Hasil — SPK Varietas Padi',
-    basis: 'Basis Pengetahuan — SPK Varietas Padi',
-    riwayat: 'Riwayat — SPK Varietas Padi',
+    beranda: 'Sistem Pakar Pemilihan Varietas Padi | Forward Chaining',
+    diagnosis: 'Diagnosis | SPK Varietas Padi',
+    hasil: 'Hasil | SPK Varietas Padi',
+    basis: 'Basis Pengetahuan | SPK Varietas Padi',
+    riwayat: 'Riwayat | SPK Varietas Padi',
   };
 
   function currentView() {

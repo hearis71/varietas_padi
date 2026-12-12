@@ -38,4 +38,4 @@ const evalR2 = sanitized.evaluations.find((e) => e.code === 'R2');
 assert.equal(evalR2.satisfied, false);
 assert.deepEqual(evalR2.missing, ['F4']);
 
-console.log('OK — ' + passed + ' kasus inferensi + 3 pemeriksaan struktur lolos');
+console.log('OK: ' + passed + ' kasus inferensi + 3 pemeriksaan struktur lolos');

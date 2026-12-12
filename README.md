@@ -1,8 +1,8 @@
-# SPK Varietas Padi — Forward Chaining
+# Pemilihan Varietas Padi (Forward Chaining)
 
 Aplikasi web sederhana untuk rekomendasi awal varietas bibit padi. Pengguna memilih agroekosistem, ketinggian lahan, dan kondisi genangan; mesin inferensi Forward Chaining mencocokkan fakta ke aturan IF–THEN, lalu menampilkan varietas beserta jejak penalarannya.
 
-Basis pengetahuan diambil dari Bab IV makalah (Tabel 4.1 fakta F1–F6, Tabel 4.2 aturan R1–R3, Gambar 4.1 pohon keputusan). Tidak ada backend, database, atau proses build — cukup berkas statis.
+Basis pengetahuan diambil dari Bab IV makalah (Tabel 4.1 fakta F1–F6, Tabel 4.2 aturan R1–R3, Gambar 4.1 pohon keputusan). Tidak ada backend, database, atau proses build, cukup berkas statis.
 
 ## Isi
 
@@ -26,7 +26,7 @@ Buka `http://localhost:8000`. Uji logika:
 
 ```bash
 node test/rules.test.mjs
-# OK — 6 kasus inferensi + 3 pemeriksaan struktur lolos
+# OK: 6 kasus inferensi + 3 pemeriksaan struktur lolos
 ```
 
 ## Deploy ke GitHub
@@ -49,9 +49,9 @@ git push -u origin main
 
 ## Hosting di Vercel
 
-Opsi A — dashboard: Import Project → pilih repo → Framework Preset **Other** → Build Command kosong, Output Directory kosong → Deploy.
+Opsi A (dashboard): Import Project → pilih repo → Framework Preset **Other** → Build Command kosong, Output Directory kosong → Deploy.
 
-Opsi B — CLI:
+Opsi B (CLI):
 
 ```bash
 npm i -g vercel
