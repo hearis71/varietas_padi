@@ -20,6 +20,108 @@
 
   /* ---------------- Beranda ---------------- */
 
+  let activeStat = null;
+
+  function renderStatDetail() {
+    const panel = $('#home-stat-detail');
+    document.querySelectorAll('#home-stats [data-stat]').forEach((btn) => {
+      const on = btn.dataset.stat === activeStat;
+      btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      btn.classList.toggle('border-green-500', on);
+      btn.classList.toggle('ring-1', on);
+      btn.classList.toggle('ring-green-500', on);
+      btn.classList.toggle('bg-green-50', on);
+      btn.classList.toggle('border-transparent', !on);
+      btn.classList.toggle('bg-white', !on);
+    });
+
+    if (!activeStat) {
+      panel.hidden = true;
+      panel.innerHTML = '';
+      return;
+    }
+
+    let title = '';
+    let body = '';
+
+    if (activeStat === 'facts') {
+      title = 'Daftar 6 Fakta Kondisi Lahan (F1–F6)';
+      body =
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">' +
+        window.FACTS.map(
+          (f) =>
+            '<div class="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2 bg-gray-50">' +
+            '<span class="bg-green-100 text-green-800 text-xs font-semibold px-2 py-0.5 rounded-lg">' +
+            esc(f.code) +
+            '</span>' +
+            '<span class="text-sm text-gray-800"><strong>' +
+            esc(f.group) +
+            ':</strong> ' +
+            esc(f.label) +
+            '</span></div>',
+        ).join('') +
+        '</div>';
+    } else if (activeStat === 'rules') {
+      title = 'Daftar 3 Aturan Produksi Utama (R1–R3)';
+      body =
+        '<div class="space-y-2">' +
+        window.RULES.map(
+          (r) =>
+            '<div class="border border-gray-200 rounded-lg px-3 py-2.5 bg-gray-50 text-sm">' +
+            '<div class="flex flex-wrap items-center gap-2 mb-1">' +
+            '<span class="bg-green-100 text-green-800 text-xs font-semibold px-2 py-0.5 rounded-lg">' +
+            esc(r.code) +
+            '</span>' +
+            '<span class="font-semibold text-gray-800">IF ' +
+            esc(r.premise.join(' AND ')) +
+            '</span></div>' +
+            '<p class="text-gray-600">' +
+            esc(r.conclusion) +
+            '</p></div>',
+        ).join('') +
+        '</div>';
+    } else if (activeStat === 'varieties') {
+      const totalV = window.RULES.reduce((sum, r) => sum + r.varieties.length, 0);
+      title = 'Daftar ' + totalV + ' Varietas Padi pada Basis Aturan';
+      body =
+        '<div class="space-y-4">' +
+        window.RULES.map(
+          (r) =>
+            '<div>' +
+            '<p class="text-xs font-semibold uppercase tracking-wide text-gray-600 mb-2">' +
+            esc(r.code) +
+            ': ' +
+            esc(r.title) +
+            ' (' +
+            r.varieties.length +
+            ' varietas)</p>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">' +
+            r.varieties
+              .map(
+                (v) =>
+                  '<div class="border border-gray-200 rounded-lg px-3 py-1.5 text-sm text-gray-800 bg-gray-50">' +
+                  esc(v) +
+                  '</div>',
+              )
+              .join('') +
+            '</div></div>',
+        ).join('') +
+        '</div>';
+    }
+
+    panel.hidden = false;
+    panel.innerHTML =
+      '<div class="fade-in bg-white rounded-xl shadow border border-green-200 p-5">' +
+      '<div class="flex items-center justify-between gap-3 mb-4">' +
+      '<h2 class="text-base font-bold text-gray-800">' +
+      esc(title) +
+      '</h2>' +
+      '<button type="button" id="close-stat-detail" class="text-xs font-medium text-gray-600 hover:text-gray-800 border border-gray-200 hover:border-gray-300 rounded-lg px-3 py-1 bg-white">Tutup</button>' +
+      '</div>' +
+      body +
+      '</div>';
+  }
+
   function renderHomeRules() {
     $('#home-rules').innerHTML = window.RULES.map(
       (r) =>
@@ -446,6 +548,19 @@
 
   document.addEventListener('DOMContentLoaded', function () {
     renderHomeRules();
+    $('#home-stats').addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-stat]');
+      if (!btn) return;
+      const next = btn.dataset.stat;
+      activeStat = activeStat === next ? null : next;
+      renderStatDetail();
+    });
+    $('#home-stat-detail').addEventListener('click', function (e) {
+      if (e.target.closest('#close-stat-detail')) {
+        activeStat = null;
+        renderStatDetail();
+      }
+    });
     renderKnowledge();
     renderWizard();
     $('#wizard').addEventListener('click', onWizardClick);

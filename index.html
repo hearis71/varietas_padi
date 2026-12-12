@@ -152,20 +152,33 @@
         </div>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <div class="bg-white rounded-xl shadow p-5">
-          <p class="text-3xl font-bold text-green-700">6</p>
+      <div id="home-stats" class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <button type="button" data-stat="facts" aria-expanded="false"
+          class="text-left bg-white rounded-xl shadow p-5 border border-transparent hover:border-green-400 hover:bg-green-50/40 transition cursor-pointer">
+          <div class="flex items-baseline justify-between gap-2">
+            <p class="text-3xl font-bold text-green-700">6</p>
+            <span class="text-xs font-medium text-green-700/80">Lihat daftar</span>
+          </div>
           <p class="text-sm text-gray-500 mt-1">fakta kondisi lahan (F1–F6)</p>
-        </div>
-        <div class="bg-white rounded-xl shadow p-5">
-          <p class="text-3xl font-bold text-green-700">3</p>
+        </button>
+        <button type="button" data-stat="rules" aria-expanded="false"
+          class="text-left bg-white rounded-xl shadow p-5 border border-transparent hover:border-green-400 hover:bg-green-50/40 transition cursor-pointer">
+          <div class="flex items-baseline justify-between gap-2">
+            <p class="text-3xl font-bold text-green-700">3</p>
+            <span class="text-xs font-medium text-green-700/80">Lihat daftar</span>
+          </div>
           <p class="text-sm text-gray-500 mt-1">aturan produksi utama (R1–R3)</p>
-        </div>
-        <div class="bg-white rounded-xl shadow p-5">
-          <p class="text-3xl font-bold text-green-700">22</p>
+        </button>
+        <button type="button" data-stat="varieties" aria-expanded="false"
+          class="text-left bg-white rounded-xl shadow p-5 border border-transparent hover:border-green-400 hover:bg-green-50/40 transition cursor-pointer">
+          <div class="flex items-baseline justify-between gap-2">
+            <p class="text-3xl font-bold text-green-700">22</p>
+            <span class="text-xs font-medium text-green-700/80">Lihat daftar</span>
+          </div>
           <p class="text-sm text-gray-500 mt-1">varietas yang disebut pada basis aturan</p>
-        </div>
+        </button>
       </div>
+      <div id="home-stat-detail" class="mb-6" hidden></div>
 
       <div class="bg-white rounded-xl shadow p-6 mb-6">
         <h2 class="text-xl font-bold text-gray-800 mb-1">Cara kerja penalaran</h2>
